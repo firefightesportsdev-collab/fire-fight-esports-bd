@@ -1,0 +1,32 @@
+{
+  "packageId": "com.fireight.esports",
+  "host": "fire-fight-esports-dev.workers.dev",
+  "name": "Fire Fight Esports",
+  "launcherName": "Fire Fight",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#2563eb",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#0b1020",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://fire-fight-esports-dev.workers.dev/icon-512.png",
+  "maskableIconUrl": "https://fire-fight-esports-dev.workers.dev/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "webManifestUrl": "https://fire-fight-esports-dev.workers.dev/manifest.json",
+  "fallbackType": "customtabs",
+  "appVersionCode": 1,
+  "appVersion": "1.0.0",
+  "generatorApp": "bubblewrap-cli",
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fingerprints": []
+}
