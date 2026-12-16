@@ -1105,6 +1105,53 @@ html,body{max-width:100%;overflow-x:hidden}
 .ed-btns .mc-ghost{width:100%;margin:0;justify-content:center}
 .ed-btns .mc-ghost:disabled{opacity:.5;cursor:not-allowed}
 .ed-photo .fine{margin-top:10px}
+/* ===== phase 1: reminders and level ===== */
+.rem-card{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 12px;border-radius:16px;background:#fffbeb;border:1px solid #fcd34d;color:#78350f}
+.rem-card .i{width:22px;height:22px;flex:none;color:#d97706}
+.rem-card b{display:block;font-size:14px}
+.rem-card small{font-size:12.5px}
+.pf-lvl{display:flex;align-items:center;gap:8px;margin:14px 16px 12px;font-size:12px;color:var(--mu)}
+.pf-lvl b{color:var(--v);white-space:nowrap}
+.pf-lvl i{flex:1;height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden;display:block}
+.pf-lvl u{display:block;height:100%;background:var(--g);border-radius:99px}
+.pf-lvl span{white-space:nowrap}
+/* ===== phase 2: weekly leaderboard ===== */
+.wk-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 16px 8px}
+.wk-head h3{font-size:15px;font-weight:800}
+.wk-head small{color:var(--mu);font-size:12px}
+.wk-row{display:flex;align-items:center;gap:10px;margin:0 16px 8px;padding:11px 14px;background:#fff;border:1px solid var(--bd);border-radius:16px}
+.wk-rk{width:26px;height:26px;border-radius:50%;background:#e8f0ff;color:var(--v);font-weight:800;display:grid;place-items:center;font-size:13px;flex:none}
+.wk-nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-row small{color:var(--mu);font-size:12px;white-space:nowrap}
+.wk-row b{color:var(--v);font-size:14px;white-space:nowrap}
+/* ===== phase 3: teams ===== */
+.tm-box{margin:14px 0 0}
+.tm-box .pf-empty{margin:0 16px;padding-bottom:6px}
+.tm-form{display:flex;gap:8px;margin:0 16px 10px}
+.tm-form input,.tm-add input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--bd);border-radius:14px;font:inherit;background:#fff;color:var(--tx)}
+.tm-btn{padding:11px 14px;border:0;border-radius:14px;background:var(--g);color:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.tm-card{margin:0 16px 10px;padding:14px;background:#fff;border:1px solid var(--bd);border-radius:16px}
+.tm-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.tm-top b{font-size:15px}
+.tm-top small{color:var(--mu);font-size:12px}
+.tm-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--bd);font-size:14px}
+.tm-x{border:1px solid var(--bd);background:#f1f5fd;color:var(--mu);border-radius:999px;width:28px;height:28px;cursor:pointer;font-size:16px;line-height:1}
+.tm-add{display:flex;gap:8px;margin-top:10px}
+.tm-del{margin-top:12px;border:0;background:none;color:#dc2626;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0}
+/* ===== phase 4: kill proof and dispute ===== */
+.pr-file{display:block;margin:8px 0;max-width:100%}
+.pr-prev{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:14px;border:1px solid var(--bd);background:#fff;margin:8px 0}
+.pr-prev[hidden]{display:none}
+.pr-row{margin:8px 0}
+.pr-row .tm-btn{width:100%}
+.pr-note{font-size:12.5px;color:var(--mu);margin:6px 0}
+.pr-h{font-size:15px;font-weight:800;margin:16px 0 6px}
+#pfText{width:100%;min-height:72px;padding:10px 12px;border:1px solid var(--bd);border-radius:14px;font:inherit;background:#fff;color:var(--tx)}
+/* ===== phase 5: daily check-in ===== */
+.ci-dots{display:flex;gap:6px;margin:4px 0 12px}
+.ci-dots i{flex:1;height:8px;border-radius:99px;background:#e2e8f0;display:block}
+.ci-dots i.on{background:var(--g)}
+.tm-card .tm-btn:disabled{opacity:.55;cursor:default}
 </style>
 </head>
 <body>
@@ -1237,6 +1284,8 @@ html,body{max-width:100%;overflow-x:hidden}
 <!-- MY MATCHES -->
 <main class="wrap view" data-view="matches" hidden>
   <div class="sec" style="margin-top:20px"><h2>My <em>Matches</em></h2></div>
+  <div class="rem-card" id="notifOn" hidden><svg class="i"><use href="#clock"/></svg><div><b>ম্যাচ রিমাইন্ডার নোটিফিকেশন</b><small>ম্যাচ শুরুর আগে ব্রাউজারে সতর্কবার্তা পেতে অনুমতি দিন। সাইট খোলা থাকলেই এটি কাজ করবে।</small><button type="button" class="btn sm" id="notifAllow" style="margin-top:6px">অনুমতি দিন</button></div></div>
+  <div id="remBox" hidden></div>
   <div class="mlist" id="myList"></div>
 </main>
 
@@ -1329,6 +1378,10 @@ html,body{max-width:100%;overflow-x:hidden}
     <h2><svg class="i"><use href="#users"/></svg>All Players</h2>
     <div class="plist" id="rdAll"></div>
   </section>
+  <section class="box" id="rdProofBox" hidden>
+    <h2><svg class="i"><use href="#doc"/></svg>আমার কিল প্রমাণ</h2>
+    <div id="rdProof"></div>
+  </section>
 </main>
 
 <!-- PROFILE / ACCOUNT -->
@@ -1359,6 +1412,9 @@ html,body{max-width:100%;overflow-x:hidden}
     </div>
   </section>
 
+  <div class="pf-lvl" id="acLvl"></div>
+  <section class="tm-box" id="checkBox"></section>
+  <section class="tm-box" id="teamBox"></section>
   <div class="ac-stats">
     <div class="ac-st"><b id="acJoined">0</b><span>Joined Matches</span></div>
     <div class="ac-st"><b id="acResults">0</b><span>Results Played</span></div>
@@ -1705,6 +1761,9 @@ html,body{max-width:100%;overflow-x:hidden}
     <div class="pv-info"><h1>TOP 10 PLAYERS</h1><span class="pv-pill"><svg class="i"><use href="#trophy"/></svg>Leaderboard</span></div>
   </section>
   <section class="t10 t10-view">
+    <div class="wk-head"><h3>এই সপ্তাহের কিল লিডারবোর্ড</h3><small>গত ৭ দিন</small></div>
+    <div id="weeklyList"></div>
+    <div class="wk-head"><h3>সেরা ১০ খেলোয়াড়</h3></div>
     <div id="top10List"></div>
   </section>
 </main>
@@ -1992,6 +2051,7 @@ function startDataListeners() {
     const d = s.val() || {};
     matches = Object.entries(d).map(([k, v]) => ({ dbKey: k, ...v }));
     renderCurrent(false);
+    renderWeekly();
   }, warn("matches"));
 
   onValue(ref(db, "top_players"), s => {
@@ -2007,6 +2067,7 @@ function startDataListeners() {
     participants = s.val() || {};
     recomputeJoined();
     renderCurrent(false);
+    renderWeekly();
   }, warn("match_participants"));
 
   onValue(ref(db, "app_settings"), s => {
@@ -2394,6 +2455,57 @@ function renderCategory() {
     : emptyState("calendar", `No ${matchTab === "Finished" ? "Results" : matchTab} Matches`, "Check back soon for new matches in this category.");
 }
 
+// Shows a reminder for joined matches that start within 15 minutes.
+let remHtml = "";
+// ---- Browser notifications: free, works only while the site is open ----
+const NOTIF_OK = typeof Notification !== "undefined";
+let notifiedKeys = new Set();
+try { notifiedKeys = new Set(JSON.parse(localStorage.getItem("ffNotified") || "[]")); } catch (e) { notifiedKeys = new Set(); }
+function rememberNotified(k) {
+  notifiedKeys.add(k);
+  try { localStorage.setItem("ffNotified", JSON.stringify([...notifiedKeys].slice(-200))); } catch (e) { /* storage blocked: still works this session */ }
+}
+function notifyUpcoming(list) {
+  if (!NOTIF_OK || Notification.permission !== "granted") return;
+  list.forEach(m => {
+    const k = m.dbKey + ":" + num(m.timestamp);
+    if (notifiedKeys.has(k)) return;
+    rememberNotified(k);
+    try {
+      new Notification("ম্যাচ শুরু হচ্ছে: " + (m.title || "Your match"), { body: "১৫ মিনিটের মধ্যে শুরু হবে। Room ID ও পাসওয়ার্ড অ্যাপে দেখুন।", tag: k });
+    } catch (e) { /* some browsers block notifications outside a secure page */ }
+  });
+}
+function updateNotifButton() {
+  const box = $("notifOn");
+  if (!box) return;
+  box.hidden = !NOTIF_OK || !currentUser || Notification.permission !== "default";
+}
+async function enableNotifications() {
+  if (!NOTIF_OK) return;
+  try { await Notification.requestPermission(); } catch (e) { /* user dismissed or unsupported */ }
+  updateNotifButton();
+}
+document.addEventListener("click", e => {
+  if (e.target.closest && e.target.closest("#notifAllow")) enableNotifications();
+});
+
+function renderReminders() {
+  const box = $("remBox");
+  if (!box || !currentUser) return;
+  const now = Date.now();
+  const soon = matches
+    .filter(m => joinedKeys.has(m.dbKey) && statusOf(m) !== "Finished" && num(m.timestamp) > now && num(m.timestamp) - now <= 15 * 60000)
+    .sort((a, b) => num(a.timestamp) - num(b.timestamp));
+  notifyUpcoming(soon);
+  updateNotifButton();
+  const html = soon.map(m => {
+    const mins = Math.max(1, Math.ceil((num(m.timestamp) - now) / 60000));
+    return `<div class="rem-card"><svg class="i"><use href="#clock"/></svg><div><b>${esc(m.title || "Your match")}</b><small>${mins} মিনিট পরে শুরু হবে। Room ID ও পাসওয়ার্ড দেখতে ম্যাচ খুলুন।</small></div></div>`;
+  }).join("");
+  if (html !== remHtml) { remHtml = html; box.innerHTML = html; box.hidden = !html; }
+}
+
 function renderMyMatches() {
   if (!currentUser) return;
   const list = sortMatches(matches.filter(m => joinedKeys.has(m.dbKey)), false);
@@ -2500,6 +2612,13 @@ async function confirmJoin() {
       const uid = currentUser.uid;
       const total = num(m.entry) * names.length;
 
+      // Check the live match before deducting money: the page list can be stale.
+      const liveMatch = (await get(ref(db, "matches/" + m.dbKey))).val() || {};
+      const capacity = num(liveMatch.total) || 48;
+      if (num(liveMatch.joined) + names.length > capacity) {
+        return alertBox("warning", "Match Full", "This match does not have enough spots left for your team.");
+      }
+
       // Read the latest balance before deducting.
       const balSnap = await get(ref(db, "users/" + uid));
       const bal = balSnap.val() || {};
@@ -2594,7 +2713,93 @@ function renderResultDetails() {
   const winners = parts.map((p, i) => ({ p, i })).filter(x => num(x.p.win) > 0);
   $("rdWinners").innerHTML = winners.length ? winners.map(x => row(x.p, x.i)).join("") : emptyInline("Winner list is being updated.");
   $("rdAll").innerHTML = parts.length ? parts.map(row).join("") : emptyInline("No player records found.");
+  renderProofBox(m);
 }
+
+// ================= KILL PROOF AND DISPUTE (joined + finished matches only) =================
+const PROOF_MAX_CHARS = 250000;  // about 180 KB of image data
+let pendingProof = "";
+
+// Scales the picked image to 900px wide JPEG, small enough to store in the database.
+async function makeProofDataUrl(file) {
+  if (!file || !/^image\//.test(file.type || "")) throw new Error("Please choose an image file.");
+  if (file.size > PHOTO_INPUT_MAX) throw new Error("Please choose an image under 15 MB.");
+  const img = await loadImage(await readAsDataUrl(file));
+  const scale = Math.min(1, 900 / img.naturalWidth);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.naturalWidth * scale);
+  canvas.height = Math.round(img.naturalHeight * scale);
+  if (!canvas.width || !canvas.height) throw new Error("This image could not be read. Please try another.");
+  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+  let out = canvas.toDataURL("image/jpeg", 0.7);
+  if (out.length > PROOF_MAX_CHARS) out = canvas.toDataURL("image/jpeg", 0.5);
+  if (out.length > PROOF_MAX_CHARS) throw new Error("This screenshot is still too large. Please crop it or choose a smaller one.");
+  return out;
+}
+
+async function renderProofBox(m) {
+  const box = $("rdProofBox"), el = $("rdProof");
+  pendingProof = "";
+  const show = !!(m && currentUser && joinedKeys.has(m.dbKey) && statusOf(m) === "Finished");
+  box.hidden = !show;
+  if (!show) return;
+  const uid = currentUser.uid, mk = m.dbKey;
+  const read = path => get(ref(db, path)).then(x => x.val()).catch(() => null);
+  const [pr, ds] = await Promise.all([read(`match_proofs/${mk}/${uid}`), read(`match_disputes/${mk}/${uid}`)]);
+  if (currentArg !== mk) return; // the page changed while loading
+  el.innerHTML = `
+    <p class="pf-empty">আপনার কিলের স্ক্রিনশট দিন। অ্যাডমিন যাচাই করবে।</p>
+    <input type="file" id="pfFile" accept="image/*" class="pr-file">
+    <img id="pfPrev" class="pr-prev" alt="Your proof" hidden>
+    <div class="pr-row"><button type="button" class="tm-btn" id="pfSave">প্রমাণ জমা দিন</button></div>
+    ${pr && pr.at ? `<p class="pr-note">জমা দেওয়া হয়েছে: ${esc(new Date(num(pr.at)).toLocaleString())}</p>` : ""}
+    <h2 class="pr-h">ফলাফলে আপত্তি</h2>
+    <textarea id="pfText" maxlength="300" placeholder="কিল বা ফলাফলে সমস্যা থাকলে লিখুন (৫–৩০০ অক্ষর)"></textarea>
+    <div class="pr-row"><button type="button" class="tm-btn" id="pfDispute">আপত্তি পাঠান</button></div>
+    ${ds && ds.at ? `<p class="pr-note">আপত্তি পাঠানো হয়েছে: ${esc(new Date(num(ds.at)).toLocaleString())}</p>` : ""}`;
+  if (pr && typeof pr.img === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(pr.img)) {
+    const pv = $("pfPrev");
+    pv.src = pr.img;
+    pv.hidden = false;
+  }
+}
+
+$("rdProofBox").addEventListener("change", async e => {
+  if (e.target.id !== "pfFile") return;
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    pendingProof = await makeProofDataUrl(f);
+    const pv = $("pfPrev");
+    pv.src = pendingProof;
+    pv.hidden = false;
+  } catch (err) { alertBox("error", "Error", err.message); }
+});
+
+$("rdProofBox").addEventListener("click", async e => {
+  const m = findMatch(currentArg);
+  if (!m || !currentUser) return;
+  const mk = m.dbKey, uid = currentUser.uid;
+  if (e.target.closest("#pfSave")) {
+    if (!pendingProof) return alertBox("warning", "স্ক্রিনশট নেই", "আগে একটি ছবি বেছে নিন।");
+    try {
+      await set(ref(db, `match_proofs/${mk}/${uid}`), { img: pendingProof, at: Date.now() });
+      pendingProof = "";
+      alertBox("success", "জমা হয়েছে", "আপনার প্রমাণ জমা হয়েছে।");
+      renderProofBox(m);
+    } catch (err) { alertBox("error", "Error", err.message); }
+    return;
+  }
+  if (e.target.closest("#pfDispute")) {
+    const text = ($("pfText").value || "").trim();
+    if (text.length < 5 || text.length > 300) return alertBox("warning", "আপত্তি", "আপত্তি ৫ থেকে ৩০০ অক্ষরের মধ্যে লিখুন।");
+    try {
+      await set(ref(db, `match_disputes/${mk}/${uid}`), { text, at: Date.now() });
+      alertBox("success", "পাঠানো হয়েছে", "আপনার আপত্তি অ্যাডমিনের কাছে গেছে।");
+      renderProofBox(m);
+    } catch (err) { alertBox("error", "Error", err.message); }
+  }
+});
 
 // ================= WALLET =================
 function renderWallet() {
@@ -2633,6 +2838,12 @@ async function submitDeposit() {
   return withBusy($("btnDeposit"), "Submitting...", async () => {
     try {
       const method = payMethod.toUpperCase();
+      // Claiming the TrxID fails if it was used before (rules allow only one claim).
+      try {
+        await set(ref(db, "trx_ids/" + trxId), currentUser.uid);
+      } catch (err) {
+        return alertBox("error", "Duplicate TrxID", "This TrxID has already been submitted. Please check the number and try again.");
+      }
       const reqId = push(ref(db, "deposit_requests")).key;
       await set(ref(db, "deposit_requests/" + reqId), {
         userId: currentUser.uid,
@@ -2666,10 +2877,11 @@ async function submitWithdraw() {
   if (amt > winningBal) return alertBox("error", "Insufficient Winning Balance", "You can only withdraw from your available Winning Balance.");
 
   return withBusy($("btnWithdraw"), "Submitting...", async () => {
+    let wid = null;
     try {
-      await update(ref(db, "users/" + currentUser.uid), { winning: winningBal - amt });
-      const wid = push(ref(db, "withdraw_requests")).key;
-      await set(ref(db, "withdraw_requests/" + wid), {
+      const wid0 = push(ref(db, "withdraw_requests")).key;
+      wid = wid0;
+      await set(ref(db, "withdraw_requests/" + wid0), {
         userId: currentUser.uid,
         username: currentUser.displayName || "Player",
         method: withdrawMethod,
@@ -2679,6 +2891,15 @@ async function submitWithdraw() {
         date: nowStr(),
         timestamp: serverTimestamp()
       });
+      // Lower the winning balance using the latest value from the database.
+      const fresh = num(((await get(ref(db, "users/" + currentUser.uid))).val() || {}).winning);
+      if (fresh < amt) throw new Error("Insufficient Winning Balance");
+      try {
+        await update(ref(db, "users/" + currentUser.uid), { winning: fresh - amt });
+      } catch (err) {
+        await set(ref(db, "withdraw_requests/" + wid0), null).catch(() => {});
+        throw err;
+      }
       const tid = push(ref(db, "transactions/" + currentUser.uid)).key;
       await set(ref(db, "transactions/" + currentUser.uid + "/" + tid), {
         type: "Withdraw (" + withdrawMethod + ")", amount: amt, method: withdrawMethod, status: "Pending", date: nowStr()
@@ -2744,7 +2965,118 @@ async function renderNotifications(isNav) {
 }
 
 // ================= PROFILE / REFER / EDIT =================
+// ===== Teams: a leader makes a team, adds up to 4 in-game names. Anyone can see teams. =====
+let teamsMap = {};
+let teamsStarted = false;
+const TEAM_MAX = 4;
+function startTeams() {
+  if (teamsStarted) return;
+  teamsStarted = true;
+  onValue(ref(db, "teams"), s => { teamsMap = s.val() || {}; renderTeams(); }, e => console.warn("[teams] " + e.message));
+}
+function renderTeams() {
+  const el = $("teamBox");
+  if (!el || !currentUser) return;
+  const me = currentUser.uid;
+  const all = Object.entries(teamsMap || {}).filter(([, t]) => t && t.name);
+  const mine = all.filter(([, t]) => t.leaderUid === me);
+  const mineHtml = mine.length
+    ? mine.map(([id, t]) => {
+        const mem = Object.entries(t.members || {}).filter(([, m]) => m && m.ign);
+        return `<div class="tm-card">
+          <div class="tm-top"><b>${esc(t.name)}</b><small>${mem.length}/${TEAM_MAX} জন</small></div>
+          ${mem.map(([mid, m]) => `<div class="tm-row"><span>${esc(m.ign)}</span><button type="button" class="tm-x" data-rm="${esc(id)}|${esc(mid)}" aria-label="Remove">&times;</button></div>`).join("")
+            || '<p class="pf-empty">এখনো কোনো সদস্য নেই।</p>'}
+          ${mem.length < TEAM_MAX ? `<div class="tm-add"><input id="tmIgn-${esc(id)}" maxlength="30" placeholder="সদস্যের In-game নাম" autocomplete="off"><button type="button" class="tm-btn" data-add="${esc(id)}">যোগ করুন</button></div>` : ""}
+          <button type="button" class="tm-del" data-del="${esc(id)}">টিম মুছুন</button>
+        </div>`;
+      }).join("")
+    : `<div class="tm-form"><input id="tmName" maxlength="30" placeholder="টিমের নাম (২–৩০ অক্ষর)" autocomplete="off"><button type="button" class="tm-btn" id="tmCreate">টিম বানান</button></div>`;
+  const others = all.filter(([, t]) => t.leaderUid !== me).slice(0, 20);
+  el.innerHTML = `<div class="wk-head"><h3>আমার টিম</h3><small>লিডার হিসেবে</small></div>${mineHtml}`
+    + `<div class="wk-head"><h3>সব টিম</h3><small>${all.length} টি</small></div>`
+    + (others.length ? others.map(([, t]) => {
+        const n = Object.values(t.members || {}).filter(m => m && m.ign).length;
+        return `<div class="wk-row"><span class="wk-nm">${esc(t.name)}</span><small>${n}/${TEAM_MAX} জন</small></div>`;
+      }).join("") : '<p class="pf-empty">এখনো অন্য কোনো টিম নেই।</p>');
+}
+$("teamBox") && $("teamBox").addEventListener("click", async e => {
+  const create = e.target.closest("#tmCreate");
+  if (create) {
+    const name = ($("tmName").value || "").trim();
+    if (name.length < 2 || name.length > 30) return alertBox("warning", "টিমের নাম", "নাম ২ থেকে ৩০ অক্ষরের মধ্যে হতে হবে।");
+    try {
+      const id = push(ref(db, "teams")).key;
+      await set(ref(db, "teams/" + id), { name, leaderUid: currentUser.uid, createdAt: Date.now() });
+    } catch (err) { alertBox("error", "Error", err.message); }
+    return;
+  }
+  const add = e.target.closest("[data-add]");
+  if (add) {
+    const tid = add.dataset.add;
+    const input = $("tmIgn-" + tid);
+    const ign = (input && input.value || "").trim();
+    if (ign.length < 2 || ign.length > 30) return alertBox("warning", "সদস্যের নাম", "In-game নাম ২ থেকে ৩০ অক্ষরের মধ্যে হতে হবে।");
+    const t = teamsMap[tid] || {};
+    if (Object.values(t.members || {}).filter(m => m && m.ign).length >= TEAM_MAX) return alertBox("warning", "টিম ভর্তি", "একটি টিমে সর্বোচ্চ ৪ জন থাকতে পারে।");
+    try {
+      await push(ref(db, "teams/" + tid + "/members"), { ign });
+      if (input) input.value = "";
+    } catch (err) { alertBox("error", "Error", err.message); }
+    return;
+  }
+  const rm = e.target.closest("[data-rm]");
+  if (rm) {
+    const [tid, mid] = rm.dataset.rm.split("|");
+    try { await set(ref(db, `teams/${tid}/members/${mid}`), null); } catch (err) { alertBox("error", "Error", err.message); }
+    return;
+  }
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    const r = await confirmBox("টিম মুছবেন?", "এই টিম ও এর সব সদস্য মুছে যাবে।", "Delete");
+    const yes = r === true || (r && r.isConfirmed === true);
+    if (!yes) return;
+    try { await set(ref(db, "teams/" + del.dataset.del), null); } catch (err) { alertBox("error", "Error", err.message); }
+  }
+});
+
+// ===== Daily check-in: streak only. No money or coins are attached. Days use Dhaka time. =====
+function dayBefore(day) {
+  const d = new Date(day + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+async function renderCheckin() {
+  const el = $("checkBox");
+  if (!el || !currentUser) return;
+  const v = (await get(ref(db, "checkins/" + currentUser.uid)).then(x => x.val()).catch(() => null)) || {};
+  const today = dhakaDay();
+  const done = v.last === today;
+  const streak = (done || v.last === dayBefore(today)) ? num(v.streak) : 0;
+  const lit = streak > 0 ? ((streak - 1) % 7) + 1 : 0;
+  el.innerHTML = `<div class="wk-head"><h3>দৈনিক চেক-ইন</h3><small>প্রতিদিন একবার</small></div>
+    <div class="tm-card">
+      <div class="tm-top"><b>টানা ${streak} দিন</b><small>মোট ${num(v.total)} বার</small></div>
+      <div class="ci-dots">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= lit ? "on" : ""}"></i>`).join("")}</div>
+      <button type="button" class="tm-btn" id="ciBtn" ${done ? "disabled" : ""}>${done ? "আজ চেক-ইন হয়েছে" : "আজ চেক-ইন করুন"}</button>
+    </div>`;
+}
+$("checkBox") && $("checkBox").addEventListener("click", async e => {
+  if (!e.target.closest("#ciBtn") || !currentUser) return;
+  const uid = currentUser.uid, today = dhakaDay();
+  try {
+    const v = (await get(ref(db, "checkins/" + uid))).val() || {};
+    if (v.last === today) return renderCheckin();
+    const streak = v.last === dayBefore(today) ? num(v.streak) + 1 : 1;
+    await set(ref(db, "checkins/" + uid), { last: today, streak, total: num(v.total) + 1 });
+    alertBox("success", "চেক-ইন হয়েছে", "টানা " + streak + " দিন।");
+    renderCheckin();
+  } catch (err) { alertBox("error", "Error", err.message); }
+});
+
 function renderProfile() {
+  startTeams();
+  renderCheckin();
   const name = (profile && profile.username) || (currentUser && currentUser.displayName) || "Player";
   $("acName").textContent = name;
   $("acMail").textContent = (currentUser && currentUser.email) || "";
@@ -2752,10 +3084,42 @@ function renderProfile() {
   $("acBlue").innerHTML = (profile && profile.blue === true) ? verifiedBadge() : "";
   $("acBal").textContent = depositBal + winningBal;
   $("acJoined").textContent = joinedKeys.size;
-  $("acResults").textContent = matches.filter(m => statusOf(m) === "Finished" && joinedKeys.has(m.dbKey)).length;
+  const done = matches.filter(m => statusOf(m) === "Finished" && joinedKeys.has(m.dbKey)).length;
+  $("acResults").textContent = done;
+  // XP: 10 per joined match, 20 per finished match. Level goes up every 100 XP.
+  const xp = joinedKeys.size * 10 + done * 20;
+  const lv = Math.floor(xp / 100) + 1, lvPct = Math.round((xp % 100));
+  $("acLvl").innerHTML = `<b>Lv.${lv}</b><i><u style="width:${lvPct}%"></u></i><span>${xp} XP</span>`;
   renderTop10();
 }
 
+
+// Last 7 days: kills, matches and wins per in-game name.
+function renderWeekly() {
+  const el = $("weeklyList");
+  if (!el) return;
+  const since = Date.now() - 7 * 86400000;
+  const byKey = {};
+  matches.forEach(m => { byKey[m.dbKey] = m; });
+  const agg = {};
+  Object.entries(participants || {}).forEach(([mk, parts]) => {
+    const m = byKey[mk];
+    if (!m || num(m.timestamp) < since || num(m.timestamp) > Date.now()) return;
+    Object.values(parts || {}).forEach(p => {
+      if (!p || !String(p.ign || "").trim()) return;
+      const name = String(p.ign).trim();
+      const key = name.toLowerCase();
+      if (!agg[key]) agg[key] = { name, kills: 0, matchKeys: new Set(), wins: 0 };
+      agg[key].kills += num(p.kills);
+      agg[key].matchKeys.add(mk);
+      if (num(p.win) > 0) agg[key].wins += 1;
+    });
+  });
+  const rows = Object.values(agg).map(r => ({ name: r.name, kills: r.kills, matches: r.matchKeys.size })).filter(r => r.kills > 0).sort((a, b) => b.kills - a.kills || b.matches - a.matches).slice(0, 10);
+  el.innerHTML = rows.length
+    ? rows.map((r, i) => `<div class="wk-row"><span class="wk-rk">${i + 1}</span><span class="wk-nm">${esc(r.name)}</span><small>${r.matches} ম্যাচ</small><b>${r.kills} কিল</b></div>`).join("")
+    : emptyState("trophy", "এই সপ্তাহে কোনো ম্যাচ নেই", "গত ৭ দিনের কিল এখানে দেখা যাবে।");
+}
 
 function renderTop10() {
   const el = $("top10List");
@@ -3416,6 +3780,7 @@ async function checkUid() {
 
 // ================= COUNTDOWNS =================
 function tickTimers() {
+  renderReminders();
   const now = Date.now();
   document.querySelectorAll(".countdown").forEach(el => {
     const target = Number(el.dataset.time) || 0;
