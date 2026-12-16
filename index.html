@@ -7,6 +7,7 @@
 <meta name="description" content="FIRE FIGHT ESPORTS: Free Fire tournaments, room IDs, prize pools, wallet and results.">
 <meta name="theme-color" content="#2563eb">
 <link rel="icon" type="image/png" href="fire-fight-esports-logo.png">
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -2465,15 +2466,25 @@ function rememberNotified(k) {
   notifiedKeys.add(k);
   try { localStorage.setItem("ffNotified", JSON.stringify([...notifiedKeys].slice(-200))); } catch (e) { /* storage blocked: still works this session */ }
 }
+let swReg = null;
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./ffsw.js").then(r => { swReg = r; }).catch(() => { /* no service worker: in-page card still works */ });
+}
+// Android Chrome needs the service worker to show notifications; desktop can use the plain constructor.
+async function showNote(title, opts) {
+  try {
+    const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.ready);
+    if (reg && reg.showNotification) return await reg.showNotification(title, opts);
+  } catch (e) { /* fall through */ }
+  try { new Notification(title, opts); } catch (e) { /* blocked by browser */ }
+}
 function notifyUpcoming(list) {
   if (!NOTIF_OK || Notification.permission !== "granted") return;
   list.forEach(m => {
     const k = m.dbKey + ":" + num(m.timestamp);
     if (notifiedKeys.has(k)) return;
     rememberNotified(k);
-    try {
-      new Notification("ম্যাচ শুরু হচ্ছে: " + (m.title || "Your match"), { body: "১৫ মিনিটের মধ্যে শুরু হবে। Room ID ও পাসওয়ার্ড অ্যাপে দেখুন।", tag: k });
-    } catch (e) { /* some browsers block notifications outside a secure page */ }
+    showNote("ম্যাচ শুরু হচ্ছে: " + (m.title || "Your match"), { body: "১৫ মিনিটের মধ্যে শুরু হবে। Room ID ও পাসওয়ার্ড অ্যাপে দেখুন।", tag: k, icon: undefined });
   });
 }
 function updateNotifButton() {
