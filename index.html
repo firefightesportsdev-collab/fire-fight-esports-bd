@@ -1153,6 +1153,14 @@ html,body{max-width:100%;overflow-x:hidden}
 .ci-dots i{flex:1;height:8px;border-radius:99px;background:#e2e8f0;display:block}
 .ci-dots i.on{background:var(--g)}
 .tm-card .tm-btn:disabled{opacity:.55;cursor:default}
+#apkBar{position:fixed;left:10px;right:84px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:44;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 10px;background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 8px 24px rgba(15,23,42,.18)}
+#apkBar[hidden]{display:none}
+#apkBar .ab-ic{width:34px;height:34px;border-radius:10px;background:#eef2ff;display:grid;place-items:center;flex:none;color:#2563eb}
+#apkBar .ab-txt{flex:1;min-width:0;font-size:13px;line-height:1.3}
+#apkBar .ab-txt b{display:block;font-size:14px}
+#apkBar .ab-txt small{color:#64748b;font-size:11px}
+#apkBar .ab-dl{background:#2563eb;color:#ffffff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+#apkBar .ab-x{background:none;border:0;font-size:22px;line-height:1;color:#64748b;padding:4px 6px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1769,6 +1777,12 @@ html,body{max-width:100%;overflow-x:hidden}
   </section>
 </main>
 
+<div id="apkBar" hidden role="dialog" aria-label="অ্যাপ ডাউনলোড">
+  <div class="ab-ic"><svg class="i" aria-hidden="true"><use href="#down"/></svg></div>
+  <div class="ab-txt"><b>অ্যাপ ডাউনলোড করুন</b><small>অজানা উৎসের অ্যাপ চালু করে ইনস্টল করুন</small></div>
+  <a class="ab-dl" id="apkDl" href="#" download>Download</a>
+  <button class="ab-x" id="apkX" type="button" aria-label="বন্ধ করুন">×</button>
+</div>
 <nav class="nav" id="tabNav" aria-label="Main">
   <a href="#/play" data-tab="play"><svg class="i"><use href="#home"/></svg>Play</a>
   <a href="#/matches" data-tab="matches"><svg class="i"><use href="#ctrl"/></svg>My Matches</a>
@@ -2073,6 +2087,8 @@ function startDataListeners() {
 
   onValue(ref(db, "app_settings"), s => {
     settings = s.val() || {};
+    APK_URL = String(settings.apk_url || "");
+    setupApkBar();
     applySettings();
     settingsReady = true;
     maybeHideSplash();
@@ -2500,6 +2516,34 @@ async function enableNotifications() {
 document.addEventListener("click", e => {
   if (e.target.closest && e.target.closest("#notifAllow")) enableNotifications();
 });
+
+// ---- APK download bar (Android browser only; hidden inside the app and after download or close) ----
+// The link is set in the admin panel (Settings). While it is empty, the bar stays hidden.
+let APK_URL = "";
+const APK_HIDE_KEY = "ffApkHidden";
+function apkHidden() {
+  try { return localStorage.getItem(APK_HIDE_KEY) === "1"; } catch (e) { return false; }
+}
+function hideApkBar() {
+  try { localStorage.setItem(APK_HIDE_KEY, "1"); } catch (e) { /* storage blocked: hides for this page view only */ }
+  const bar = document.getElementById("apkBar");
+  if (bar) bar.hidden = true;
+}
+function setupApkBar() {
+  const bar = document.getElementById("apkBar");
+  const link = document.getElementById("apkDl");
+  if (!bar || !link) return;
+  const androidWeb = /Android/i.test(navigator.userAgent);
+  const inApp = (document.referrer || "").startsWith("android-app://") ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (!/^https:\/\//i.test(APK_URL) || !androidWeb || inApp || apkHidden()) { bar.hidden = true; return; }
+  link.href = APK_URL;
+  bar.hidden = false;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest && (e.target.closest("#apkX") || e.target.closest("#apkDl"))) hideApkBar();
+});
+setupApkBar();
 
 function renderReminders() {
   const box = $("remBox");
